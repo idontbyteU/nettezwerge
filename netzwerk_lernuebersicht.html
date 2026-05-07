@@ -1,0 +1,231 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1rem 0 2rem}
+.section{margin-bottom:2rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.sec-header{padding:.75rem 1.25rem;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.sec-header h2{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.sec-tag{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;margin-left:auto}
+.sec-body{padding:0 1.25rem 1.25rem;display:none}
+.sec-body.open{display:block}
+.chevron{font-size:14px;color:var(--color-text-secondary);transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:1rem}
+.card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem 1rem}
+.card-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.04em}
+.card-val{font-size:14px;color:var(--color-text-primary);line-height:1.55}
+.card-val code{font-family:var(--font-mono);font-size:13px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:4px;padding:1px 5px}
+.table-wrap{margin-top:1rem;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:7px 10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:7px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.b-l1{background:#E6F1FB;color:#0C447C}
+.b-l2{background:#EAF3DE;color:#27500A}
+.b-l3{background:#FAEEDA;color:#633806}
+.b-l4{background:#FAECE7;color:#712B13}
+.b-l5{background:#EEEDFE;color:#3C3489}
+.b-l6{background:#FBEAF0;color:#72243E}
+.b-l7{background:#E1F5EE;color:#085041}
+.note{margin-top:1rem;padding:.6rem 1rem;border-left:2px solid var(--color-border-secondary);font-size:13px;color:var(--color-text-secondary);line-height:1.6}
+.tag-l1{background:#E6F1FB;color:#0C447C}
+.tag-l2{background:#EAF3DE;color:#27500A}
+.tag-l3{background:#FAEEDA;color:#633806}
+.tag-l4{background:#FAECE7;color:#712B13}
+.tag-l5{background:#EEEDFE;color:#3C3489}
+.tag-l6{background:#FBEAF0;color:#72243E}
+.tag-l7{background:#E1F5EE;color:#085041}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:1.5rem}
+.toc-btn{padding:.5rem .75rem;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;color:var(--color-text-primary);background:var(--color-background-primary);text-align:left}
+.toc-btn:hover{background:var(--color-background-secondary)}
+</style>
+
+<div class="wrap">
+<h2 aria-hidden="true" style="display:none">Netzwerktechnik Lernübersicht</h2>
+
+<div class="toc" id="toc"></div>
+
+<div id="sections"></div>
+</div>
+
+<script>
+const data=[
+{id:"basics",label:"Grundbegriffe",tag:"Basis",tc:"tag-l1",color:"b-l1",items:[
+{t:"LAN / WAN",v:"LAN = Local Area Network (lokal)\nWAN = Wide Area Network (Weitverkehr)"},
+{t:"Host",v:"Endgerät im Netz (PC, Server, Drucker)"},
+{t:"IP-Adresse",v:"Eindeutige Adresse je Gerät\n4 Bytes / 32 Bit, z.B. 192.168.1.30"},
+{t:"Paket / Frame",v:"Paket = IP-Datenpaket (Layer 3)\nFrame = Ethernet-Datenpaket (Layer 2)"},
+{t:"Verbindungsarten",v:"Unicast → 1:1\nBroadcast → 1:alle\nMulticast → 1:viele\nAnycast → 1:nächster"},
+{t:"Switch / Hub / Router",v:"Switch = intelligenter Verteiler (Layer 2)\nHub = einfacher Verteiler (Layer 1, veraltet)\nRouter = verbindet IP-Netze (Layer 3)"},
+]},
+{id:"osi",label:"OSI-Modell",tag:"7 Schichten",tc:"tag-l5",color:"b-l5",table:{cols:["Nr.","Name","Aufgabe","Protokolle","Geräte"],rows:[
+["7","Application / Anwendung","Netzwerkapplikationen","HTTP, SSH, SMTP, DNS, DHCP","Browser, Proxy"],
+["6","Presentation / Darstellung","Datenkodierung, Verschlüsselung","SSL/TLS","Proxy, Gateway"],
+["5","Session / Sitzung","Sitzungsaufbau u. -verwaltung","SSL/TLS","Gateway"],
+["4","Transport","Zustellung sicherstellen","TCP, UDP","Firewall"],
+["3","Network / Vermittlung","Logische Adressierung, Routing","IPv4, IPv6, ICMP, ARP","Router, L3-Switch"],
+["2","Data Link / Sicherung","MAC-Adressierung, Fehlererkennung","Ethernet, WLAN","Switch, Bridge, NIC"],
+["1","Physical / Bitübertragung","Bits über Kabel/Funk","1000Base-T, WLAN","Kabel, Hub, Repeater"],
+]}},
+{id:"ethernet",label:"Ethernet",tag:"Layer 1+2",tc:"tag-l2",color:"b-l2",items:[
+{t:"Standard",v:"IEEE 802.3 — kabelgebundenes LAN\nTopologie: Stern/Baum"},
+{t:"Geschwindigkeiten",v:"10 Mbit → 100 Mbit → 1 Gbit → 10 Gbit → 40 Gbit/s"},
+{t:"Wichtige Standards",v:"10Base-T (Cat3, 10 Mbit)\n100Base-TX Fast Ethernet (Cat5, 100 Mbit)\n1000Base-T Gigabit (Cat5e/6, 1 Gbit)\n10GBase-T (Cat7, 10 Gbit)"},
+{t:"CSMA/CD",v:"Kollisionsvermeidung — heute durch Switches weitgehend überflüssig"},
+],note:"Ethernet transportiert als Layer-1/2-Basis andere Protokolle (IP, TCP …). Im OSI-Modell auf Layer 1 + 2."},
+{id:"kabel",label:"Twisted-Pair-Kabel",tag:"Kupfer",tc:"tag-l3",color:"b-l3",table:{cols:["Kategorie","Frequenz","Max. Rate","Verwendung","Schirmung"],rows:[
+["Cat 5","100 MHz","100 Mbit/s","Altbestand","meist UTP"],
+["Cat 5e","100 MHz","1 Gbit/s","Standard LAN","UTP/STP"],
+["Cat 6","250 MHz","1–10 Gbit/s (≤55 m)","Gigabit-Netze","UTP/STP"],
+["Cat 6a","500 MHz","10 Gbit/s","Rechenzentren","meist STP"],
+["Cat 7","600 MHz","10 Gbit/s","Professionell","S/FTP"],
+["Cat 7a","1000 MHz","40 Gbit/s (kurz)","Spezial","S/FTP"],
+["Cat 8","2000 MHz","25–40 Gbit/s (≤30 m)","RZ / Patchfelder","geschirmt"],
+]},note:"UTP = ungeschirmt · STP = Paarschirm · S/FTP = Gesamt- + Paarschirm"},
+{id:"frame",label:"Ethernet-Frame",tag:"Aufbau",tc:"tag-l7",color:"b-l7",items:[
+{t:"Präambel / SFD",v:"8 Byte — Synchronisation (7× 10101010 + 10101011)"},
+{t:"Ziel-MAC",v:"6 Byte (48 Bit) — Empfänger"},
+{t:"Quell-MAC",v:"6 Byte (48 Bit) — Sender"},
+{t:"EtherType",v:"2 Byte — Protokolltyp (z.B. 0x0800 = IPv4)"},
+{t:"Nutzdaten (Payload)",v:"46–1500 Byte — z.B. IP-Paket (MTU = 1500 Byte)"},
+{t:"FCS / Prüfsumme",v:"4 Byte — Fehlerprüfung (CRC)"},
+{t:"VLAN-Tag (optional)",v:"+4 Byte — IEEE 802.1Q, max. Frame dann 1522 Byte"},
+],note:"Broadcast-MAC: ff-ff-ff-ff-ff-ff → spricht alle Geräte im LAN an"},
+{id:"mac",label:"MAC-Adressen",tag:"Layer 2",tc:"tag-l2",color:"b-l2",items:[
+{t:"Aufbau",v:"48 Bit / 6 Byte, z.B. E4-54-E8-71-43-3C\nErstes Byte: Hersteller-OUI (3 Byte) + Gerät (3 Byte)"},
+{t:"Beispiele OUI",v:"60-1a-c7 = Nintendo\nf0-ee-7a = Apple\n00-b0-d0 = Dell"},
+{t:"Broadcast",v:"ff-ff-ff-ff-ff-ff = alle Geräte im Netz"},
+{t:"ARP",v:"Ermittelt zur IP-Adresse die MAC-Adresse (Layer 2+3)\narp -a → Cache anzeigen\narp -d → Cache löschen"},
+]},
+{id:"ip",label:"IPv4",tag:"Layer 3",tc:"tag-l4",color:"b-l4",items:[
+{t:"Adressaufbau",v:"32 Bit / 4 Byte, z.B. 192.168.1.10\nNetzanteil + Hostanteil"},
+{t:"Subnetzmaske",v:"Trennt Netz- von Hostteil\nCIDR-Notation: /24 = 255.255.255.0\nAND-Verknüpfung: IP & Maske = Netzadresse"},
+{t:"Private Bereiche",v:"10.0.0.0/8 (16 Mio. Adressen)\n172.16.0.0/12 (1 Mio. Adressen)\n192.168.0.0/16 (65536 Adressen)"},
+{t:"Sonderadressen",v:"127.0.0.1 = Localhost\n169.254.x.x = Link-Local (kein DHCP)\n224–239.x.x.x = Multicast\n255.255.255.255 = Broadcast"},
+{t:"Subnetting",v:"Mehr 1er-Bits in Maske → kleinere Netze\n/24 = 254 Hosts · /25 = 126 · /26 = 62 · /27 = 30\n/28 = 14 · /29 = 6 · /30 = 2"},
+{t:"NAT",v:"Tauscht private Quell-IP gegen öffentliche aus\nSNAT / Masquerading — Router merkt Zuordnung in NAT-Tabelle"},
+]},
+{id:"ipdatagramm",label:"IPv4-Datagramm",tag:"Aufbau",tc:"tag-l4",color:"b-l4",items:[
+{t:"Header (mind. 20 Byte)",v:"Version · IHL · ToS · Total Length\nIdentifier · Flags · Fragment Offset\nTTL · Protocol · Header Checksum\nSource IP (32 Bit)\nDestination IP (32 Bit)"},
+{t:"TTL",v:"Time to Live — verbleibende Hops; Router dekrementiert → 0 = verworfen"},
+{t:"Protocol-Feld",v:"1 = ICMP · 6 = TCP · 17 = UDP"},
+{t:"MTU / Fragmentierung",v:"MTU Ethernet = 1500 Byte, DSL = 1492 Byte\nPakete können fragmentiert werden"},
+{t:"Payload",v:"Bis ~64 KiB Nutzdaten (TCP/UDP-Segment)"},
+]},
+{id:"ipv6",label:"IPv6",tag:"Layer 3",tc:"tag-l5",color:"b-l5",items:[
+{t:"Adressaufbau",v:"128 Bit / 16 Byte — 3,4 × 10³⁸ Adressen\n8 Gruppen à 4 Hex-Zeichen, getrennt durch :\nz.B. 2001:0db8:0000:0001::1"},
+{t:"Kürzungsregeln",v:"Führende Nullen weglassen: 0db8 → db8\nAufeinanderfolgende Null-Blöcke: :: (nur einmal)\n::1 = Loopback"},
+{t:"Prefix / Subnetz",v:"/64 — erste 64 Bit = Netzpräfix\nletzte 64 Bit = Interface Identifier\nkann aus MAC-Adresse abgeleitet werden"},
+{t:"Wichtige Bereiche",v:"2000::/3 = Global Unicast (Internet)\nFE80::/10 = Link-Local (nur lokal)\nFF02::1 = Broadcast / All-Nodes Multicast\n::1 = Loopback"},
+{t:"Vorteile",v:"Kein NAT nötig · effizienter Header\nDHCPv6 / SLAAC · QoS · keine Fragmentierung"},
+]},
+{id:"routing",label:"Routing",tag:"Layer 3",tc:"tag-l3",color:"b-l3",items:[
+{t:"Prinzip",v:"Pakete an fremde Netze → Router (Gateway)\nSubnetzmaske bestimmt: gleich oder fremdes Netz?"},
+{t:"Routing-Tabelle",v:"Zieladresse · Netzmaske · Next Hop · Interface · Metrik\n0.0.0.0/0 = Default-Route (alle fremden Netze)\nroute print (Windows) / ip route (Linux)"},
+{t:"Statisches Routing",v:"Manuell eingetragen\nroute add 192.168.2.0 mask 255.255.255.0 192.168.1.1"},
+{t:"Dynamisches Routing",v:"RIPv2 — Hop-Count, langsame Konvergenz (~30 s)\nOSPF — berücksichtigt Bandbreite, Konvergenz <3 s\nBGP — WAN / Internet"},
+]},
+{id:"tcp_udp",label:"TCP & UDP",tag:"Layer 4",tc:"tag-l6",color:"b-l6",table:{cols:["Merkmal","TCP","UDP"],rows:[
+["Verbindung","Ja (3-Way Handshake)","Nein (verbindungslos)"],
+["Reihenfolge","Garantiert (Sequence No.)","Nicht garantiert"],
+["Bestätigung","ACK + Retransmission","Keine"],
+["Prüfsumme","Ja","Ja (optional)"],
+["Overhead","Hoch","Gering"],
+["Verwendung","HTTP, SSH, SMTP, FTP","DNS, VoIP, Video, VPN"],
+]},note:"TCP-Handshake: SYN → SYN+ACK → ACK · Abbau: FIN → ACK → FIN → ACK"},
+{id:"ports",label:"Wichtige Ports",tag:"TCP/UDP",tc:"tag-l1",color:"b-l1",table:{cols:["Port","Protokoll","Dienst"],rows:[
+["21","TCP","SFTP (File Transfer)"],
+["22","TCP","SSH (Secure Shell)"],
+["25 / 587","TCP","SMTP (Mail senden)"],
+["53","UDP/TCP","DNS (Namensauflösung)"],
+["80 / 8080","TCP","HTTP (Web)"],
+["110 / 995","TCP","POP3 (Mail abholen)"],
+["123","UDP","NTP (Zeitprotokoll)"],
+["143 / 993","TCP","IMAP (Postfach)"],
+["161","UDP","SNMP (Netzwerkmanagement)"],
+["443","TCP","HTTPS (sicheres HTTP)"],
+["445","TCP/UDP","SMB / Samba (Dateizugriff)"],
+["3389","UDP/TCP","RDP (Fernsteuerung)"],
+]}},
+{id:"proto",label:"ARP · DHCP · DNS · SSL",tag:"Multi-Layer",tc:"tag-l7",color:"b-l7",items:[
+{t:"ARP (Layer 2/3)",v:"Findet MAC zu einer IP\nBroadcast-Request → Unicast-Response\nCache: arp -a"},
+{t:"DHCP (Layer 7/App)",v:"Vergabe von IP, Maske, Gateway, DNS\nAblauf: DISCOVER → OFFER → REQUEST → ACK\nPort 67 UDP (Server), 68 (Client)"},
+{t:"DNS (Layer 7/App)",v:"Auflösung: Domainname → IP-Adresse\nAbfrage: Client → Resolver → Root → TLD → Autoritativ\nPort 53 UDP/TCP\nipconfig /flushdns"},
+{t:"SSL/TLS (Layer 5/6)",v:"Verschlüsselung zwischen Client und Server\nServerzertifikat (Public Key) → AES-Session-Key\nHTTPS, SMTPS, IMAPS, …"},
+]},
+{id:"vlan",label:"VLAN & STP",tag:"Layer 2",tc:"tag-l2",color:"b-l2",items:[
+{t:"VLAN (IEEE 802.1Q)",v:"Teilt einen Switch in virtuelle Switches\nPortbasiert: VLAN-ID je Port\nVLAN-Tag: +4 Byte im Frame"},
+{t:"VLAN-Trunk",v:"Mehrere VLANs über eine Leitung\nSwitch-zu-Switch Uplinks"},
+{t:"STP (IEEE 802.1D)",v:"Vermeidet Netzwerkschleifen / Broadcast-Storms\nWählt Root Bridge (kleinste Priorität/MAC)\nDeaktiviert redundante Pfade (höhere Kosten)\nRSTP (Rapid STP) = Konvergenz <1 s"},
+{t:"Vorteile VLAN",v:"Sicherheitstrennung (kein gegenseitiger Zugriff)\nReduzierter Broadcast-Traffic\nFlexible Segmentierung"},
+]},
+{id:"tools",label:"Netzwerktools",tag:"Diagnose",tc:"tag-l3",color:"b-l3",items:[
+{t:"ping 192.168.1.1",v:"Erreichbarkeit testen (ICMP Echo)"},
+{t:"tracert / traceroute",v:"Alle Hops auf dem Weg anzeigen"},
+{t:"ipconfig / ip a",v:"Aktuelle IP-Konfiguration anzeigen"},
+{t:"ipconfig /all",v:"IP + DNS + MAC + DHCP anzeigen"},
+{t:"ipconfig /flushdns",v:"DNS-Cache leeren"},
+{t:"netstat -e",v:"Ethernet-Statistiken (Layer 1+2)"},
+{t:"arp -a",v:"ARP-Cache anzeigen"},
+{t:"nmap",v:"Portscanner (nmap.org)"},
+{t:"Wireshark",v:"Grafischer Paket-Sniffer — vorsichtig wegen §202 StGB"},
+{t:"dig domain.com",v:"DNS-Abfrage analysieren"},
+]},
+];
+
+const toc=document.getElementById("toc");
+const sec=document.getElementById("sections");
+
+data.forEach((d,i)=>{
+  const btn=document.createElement("button");
+  btn.className="toc-btn";
+  btn.textContent=d.label;
+  btn.onclick=()=>{
+    const el=document.getElementById("sec-"+d.id);
+    el.scrollIntoView({behavior:"smooth",block:"start"});
+    const body=el.querySelector(".sec-body");
+    const chev=el.querySelector(".chevron");
+    if(!body.classList.contains("open")){body.classList.add("open");chev.classList.add("open")}
+  };
+  toc.appendChild(btn);
+
+  const section=document.createElement("div");
+  section.className="section";
+  section.id="sec-"+d.id;
+
+  const header=document.createElement("div");
+  header.className="sec-header";
+  header.innerHTML=`<i class="ti ti-chevron-down chevron" aria-hidden="true"></i><h2>${d.label}</h2><span class="sec-tag ${d.tc}">${d.tag}</span>`;
+  section.appendChild(header);
+
+  const body=document.createElement("div");
+  body.className="sec-body"+(i===0?" open":"");
+  const chev=header.querySelector(".chevron");
+  if(i===0)chev.classList.add("open");
+
+  header.onclick=()=>{body.classList.toggle("open");chev.classList.toggle("open")};
+
+  if(d.table){
+    const tw=document.createElement("div");tw.className="table-wrap";
+    let h=`<table><thead><tr>${d.table.cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+    d.table.rows.forEach(r=>{h+=`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`;});
+    h+=`</tbody></table>`;
+    tw.innerHTML=h;body.appendChild(tw);
+  }
+  if(d.items){
+    const grid=document.createElement("div");grid.className="grid";
+    d.items.forEach(it=>{
+      const c=document.createElement("div");c.className="card";
+      c.innerHTML=`<div class="card-title">${it.t}</div><div class="card-val">${it.v.replace(/\n/g,"<br>").replace(/`([^`]+)`/g,"<code>$1</code>")}</div>`;
+      grid.appendChild(c);
+    });
+    body.appendChild(grid);
+  }
+  if(d.note){const n=document.createElement("div");n.className="note";n.textContent=d.note;body.appendChild(n);}
+
+  section.appendChild(body);
+  sec.appendChild(section);
+});
+</script>
